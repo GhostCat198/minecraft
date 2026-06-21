@@ -1,0 +1,79 @@
+{
+  "name": "minecraft-local-control-app",
+  "version": "0.4.1",
+  "description": "Industrial Minecraft UI render lock foundation for local Windows Minecraft control app.",
+  "author": "Local Admin",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:main\" \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "dev:main": "tsc -p tsconfig.main.json --watch",
+    "dev:renderer": "vite --host 127.0.0.1",
+    "dev:electron": "wait-on tcp:5173 dist/main/main.js && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .",
+    "build": "npm run build:main && npm run build:renderer",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "dist": "npm run dist:portable",
+    "lint": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "dist:portable": "npm run build && electron-builder --win portable --publish never",
+    "dist:nsis": "npm run build && electron-builder --win nsis --publish never",
+    "dist:dir": "npm run build && electron-builder --win dir --publish never",
+    "start:prod": "npm run build && electron .",
+    "start:built": "electron .",
+    "dist:portable:mirror": "cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ npm run dist:portable",
+    "dist:dir:mirror": "cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ npm run dist:dir",
+    "dist:nsis:mirror": "cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ npm run dist:nsis",
+    "start:built:debug": "cross-env MC_DEBUG_RENDERER=1 electron .",
+    "start:prod:debug": "npm run build && cross-env MC_DEBUG_RENDERER=1 electron ."
+  },
+  "dependencies": {
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "ssh2": "1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/ssh2": "latest",
+    "@vitejs/plugin-react": "latest",
+    "concurrently": "latest",
+    "cross-env": "latest",
+    "electron": "42.4.1",
+    "electron-builder": "26.15.3",
+    "typescript": "6.0.3",
+    "vite": "8.0.16",
+    "wait-on": "latest"
+  },
+  "build": {
+    "appId": "local.minecraft.control.app",
+    "productName": "Minecraft Local Control",
+    "files": [
+      "dist/**/*",
+      "package.json",
+      "scripts/**/*",
+      "README.md",
+      "README_PHASE_CURRENT.md",
+      "RELEASE_NOTES.md",
+      "CHANGELOG_CURRENT.md",
+      "CHECK_REPORT.md"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "Minecraft-Local-Control-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "artifactName": "Minecraft-Local-Control-${version}-${arch}.${ext}"
+  }
+}
